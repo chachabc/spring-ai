@@ -1,0 +1,40 @@
+server:
+  port: 8080
+
+spring:
+  application:
+    name: spring-ai-fly1
+
+  ai:
+    ollama:
+      base-url: http://ollama.java21.net
+      chat:
+        options:
+          model: qwen2.5:latest
+          temperature: 0.0
+          timeout: 300s
+
+    google:
+      genai:
+        api-key: AQ.Ab8RN6LOmNqPF0oZSsiKsZ3kTS0GtQOh7eGjJ-2nRYbcvS6zvA
+        chat:
+          options:
+            model: gemini-2.5-flash
+            temperature: 0.0
+            max-output-tokens: 2048
+            top-p: 0.9
+            top-k: 40
+
+    retry:
+      max-attempts: 1
+
+logging:
+  level:
+    com.nhnacademy.springaifly1: DEBUG
+    org.springframework.ai: WARN
+
+# 공공데이터 포털 API 설정
+data-go-kr:
+  api:
+    url: https://apis.data.go.kr/1613000/DmstcFlightNvgInfo
+    service-key: f4525196665fb416433d4f90ee6caf13bd6b5c257316325f231ffe93c201d5f9  # 환경 변수 사용 권장

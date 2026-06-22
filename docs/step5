@@ -1,0 +1,48 @@
+ 1. @Tool — AI가 호출하는 함수
+
+  @RequestMapping → 브라우저가 URL로 호출
+  @Tool           → AI(LLM)가 자연어 분석 후 자동으로 호출
+
+  사용자가 "내일 광주→제주 항공편 알려줘"라고 하면, LLM이 searchFlightsByAirline("광주", "제주", "내일")을 스스로 판단해서 호출합니다. description이 LLM이 언제 이 함수를
+  쓸지 판단하는 기준입니다.
+
+  ---
+  2. 에이전트 위임 패턴 — 역할 분리
+
+  이미 알고 있는 패턴과 동일합니다:
+
+  Spring MVC:  Controller  →  Service     →  Repository
+  Spring AI:   @Tool       →  Agent       →  ApiClientService
+               (AI 진입점)    (비즈니스 로직)  (외부 API 호출)
+
+  Tool은 얇게 유지하고 실제 로직은 Agent에게 위임합니다. Agent는 여러 Tool에서 재사용 가능합니다.
+
+  ---
+  3. ToolResultCapture — Tool 결과를 두 군데서 쓰기
+
+  LLM이 Tool을 호출하면 결과가 LLM한테만 전달됩니다. 그런데 컨트롤러에서도 그 데이터를 JSON으로 클라이언트에 줘야 할 때 문제가 생깁니다.
+
+  Tool 결과 → LLM에게 전달 (자연어 응답)
+            → ToolResultCapture(ThreadLocal)에 저장 → 서비스에서 꺼내서 JSON 응답
+
+  ThreadLocal을 쓰는 이유는 동시에 여러 요청이 들어와도 요청끼리 데이터가 섞이지 않게 하기 위해서입니다.
+
+  ---
+  4. Description 최적화 — AI가 Tool을 잘 고르게 하려면
+
+  Description을 잘 써야 LLM이 올바른 Tool을 선택합니다:
+
+  // 나쁜 예
+  @Tool(description = "검색")
+
+  // 좋은 예
+  @Tool(description = "항공편을 검색하여 항공사별로 그룹핑합니다. " +
+        "사용자가 특정 날짜의 항공편을 물어볼 때 사용. " +
+        "날짜는 '내일', '모레', '2025-03-09' 형식 지원.")
+
+  LLM 입장에선 description이 유일한 Tool 사용 설명서입니다.
+
+  ---
+  한 줄 요약:
+
+  ▎ Tool은 AI가 호출하는 진입점, Agent가 실제 일을 하고, ToolResultCapture로 결과를 컨트롤러에서도 쓸 수 있게 저장한다.
